@@ -648,7 +648,7 @@ body {
   }
 }
 
-/* Ilustración decorativa de calendario (tamaño original pequeño) */
+/* Ilustración decorativa de calendario */
 .mascota-calendario-wrap {
   display: inline-flex !important;
   align-items: center !important;
@@ -1488,10 +1488,47 @@ body {
 
 .leyenda-cruce {
   display: flex;
+  align-items: center;
   gap: 0.9rem;
   flex-wrap: wrap;
   font-size: 0.76rem;
+  font-weight: 600;
   color: var(--tinta-suave);
+}
+
+.leyenda-cruce > span,
+.leyenda-cruce > div {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+}
+
+.leyenda-cruce span[style*="background"],
+.leyenda-cruce i,
+.muestra-horario {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.leyenda-cruce .libre-ambos,
+.muestra-ambos {
+  background: linear-gradient(135deg, #ff6b6b 0%, var(--rojo-vibrante) 100%) !important;
+  border: 1px solid var(--rojo-oscuro) !important;
+}
+
+.leyenda-cruce .libre-uno,
+.muestra-uno {
+  background: var(--rojo-suave) !important;
+  border: 1px solid var(--rojo-borde-suave) !important;
+}
+
+.leyenda-cruce .no-disponible,
+.muestra-no {
+  background: #24292f !important;
+  border: 1px solid #14171a !important;
 }
 
 /* Sesiones */
