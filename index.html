@@ -224,7 +224,7 @@
           </form>
         </div>
 
-        <div id="chat-vacio" class="vacio-app">
+        <div id="chat-vacio" class="vacio-app" hidden>
           <p>Aún no tienes conversaciones activas. Dale me gusta a alguien en <strong>Matches</strong> para empezar a coordinar.</p>
         </div>
       </section>
@@ -240,7 +240,7 @@
           <div id="lista-pills-horario" class="pills-scroll"></div>
         </div>
 
-        <div id="matriz-horarios" class="matriz-wrap"></div>
+        <div id="matriz-horarios" class="matriz-wrap matriz-movil-comoda"></div>
 
         <div id="resumen-cruce" class="resumen-cruce">
           <p id="texto-coincidencias">Selecciona un match para comparar sus bloques libres.</p>
@@ -388,6 +388,36 @@
           </form>
         </div>
 
+        <!-- Cursos que domina y cursos que no domina -->
+        <div class="bloque-app bloque-cursos-perfil">
+          <div class="bloque-titulo-fila">
+            <h3>Cursos y compatibilidad</h3>
+            <span id="resumen-cursos-contador" class="badge-naranja">0 domina • 0 apoyo</span>
+          </div>
+          <p class="ayuda-mini">Marca qué cursos <strong>sí dominas</strong> y cuáles <strong>no dominas</strong> (buscas apoyo). Esto define tu % de compatibilidad en Matches.</p>
+
+          <div class="subbloque-cursos">
+            <h4>Cursos que SÍ domino</h4>
+            <div id="chips-cursos-domina" class="chips-wrap"></div>
+            <div id="lista-domina-actual" class="chips-wrap" style="margin-top:8px;"></div>
+          </div>
+
+          <div class="subbloque-cursos" style="margin-top:14px;">
+            <h4>Cursos que NO domino (busco ayuda)</h4>
+            <div id="chips-cursos-necesita" class="chips-wrap"></div>
+            <div id="lista-necesita-actual" class="chips-wrap" style="margin-top:8px;"></div>
+          </div>
+
+          <form id="form-agregar-curso-custom" class="fila-curso-custom" style="margin-top:12px;">
+            <input type="text" id="input-curso-custom" placeholder="Otro curso (Ej. Álgebra Lineal, C++)" />
+            <select id="select-tipo-curso-custom">
+              <option value="domina">Sí domino</option>
+              <option value="necesita">No domino</option>
+            </select>
+            <button type="submit" class="btn-mini">Agregar</button>
+          </form>
+        </div>
+
         <!-- Disponibilidad semanal -->
         <div class="bloque-app">
           <div class="bloque-titulo-fila">
@@ -395,7 +425,7 @@
             <span id="contador-bloques-perfil" class="badge-naranja">0 bloques libres</span>
           </div>
           <p class="ayuda-mini">Toca los bloques en los que estás libre para estudiar o reunirte.</p>
-          <div id="grilla-disponibilidad-perfil" class="grilla-15"></div>
+          <div id="grilla-disponibilidad-perfil" class="grilla-15 grilla-15-movil"></div>
           <div class="mascota-calendario-wrap">
             <img src="assets/img/calendario-yui.jpg" alt="Decoración calendario" class="mascota-calendario-img" />
             <span class="mascota-calendario-nota">¡Marca tus bloques libres!</span>
