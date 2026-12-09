@@ -200,29 +200,8 @@
   function renderCuentasGuardadas() {
     const bloque = document.getElementById("bloque-cuentas-guardadas");
     const lista = document.getElementById("lista-cuentas-guardadas");
-    if (!bloque || !lista) return;
-
-    if (!estadoApp.cuentas.length) {
-      bloque.hidden = true;
-      lista.innerHTML = "";
-      return;
-    }
-
-    bloque.hidden = false;
-    lista.innerHTML = "";
-
-    estadoApp.cuentas.slice(-6).forEach((cta) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "pill-contacto";
-      btn.textContent = `${cta.nombre} (${cta.carrera || "UNI"})`;
-      btn.addEventListener("click", async () => {
-        estadoApp.sesionActivaId = Number(cta.id);
-        await guardarSesionActivaLocal(cta.id);
-        sincronizarShell();
-      });
-      lista.appendChild(btn);
-    });
+    if (bloque) bloque.hidden = true;
+    if (lista) lista.innerHTML = "";
   }
 
   function sincronizarTabsCategoriasMatches() {
