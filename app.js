@@ -31,6 +31,8 @@
   let categoriaFiltroActual = "Todos";
   let indiceCandidatoActual = 0;
   let matchSeleccionadoActual = null;
+  let intervaloChat = null;
+  let sincronizandoChat = false;
 
   function obtenerUsuarioActual() {
     if (!estadoApp.sesionActivaId) return null;
@@ -102,6 +104,43 @@
     renderCuentasGuardadas();
   }
 
+  async function refrescarMensajesEntrantesAhora() {
+    if (document.hidden || sincronizandoChat) return;
+    const usuario = obtenerUsuarioActual();
+    if (!usuario || typeof obtenerRelacionFrescaUsuario !== "function") return;
+    sincronizandoChat = true;
+    try {
+      const fresca = await obtenerRelacionFrescaUsuario(usuario.id);
+      const actual = obtenerRelacionActual();
+      const lenActual = Array.isArray(actual.conversaciones?.[String(matchSeleccionadoActual)])
+        ? actual.conversaciones[String(matchSeleccionadoActual)].length
+        : 0;
+      const lenFresca = Array.isArray(fresca.conversaciones?.[String(matchSeleccionadoActual)])
+        ? fresca.conversaciones[String(matchSeleccionadoActual)].length
+        : 0;
+      const matchesCambio =
+        JSON.stringify(fresca.matchesIds || []) !== JSON.stringify(actual.matchesIds || []);
+
+      if (lenFresca !== lenActual || matchesCambio) {
+        estadoApp.relacionesPorUsuario[Number(usuario.id)] = fresca;
+        renderChats();
+      }
+    } finally {
+      sincronizandoChat = false;
+    }
+  }
+
+  function gestionarIntervaloChat(vistaId) {
+    if (intervaloChat) {
+      clearInterval(intervaloChat);
+      intervaloChat = null;
+    }
+    if (vistaId === "vista-chats" && obtenerUsuarioActual()) {
+      refrescarMensajesEntrantesAhora();
+      intervaloChat = setInterval(refrescarMensajesEntrantesAhora, 1000);
+    }
+  }
+
   function cambiarVista(vistaId) {
     const usuario = obtenerUsuarioActual();
     if (!usuario && vistaId !== "vista-acceso") {
@@ -115,6 +154,8 @@
     document.querySelectorAll(".nav-item").forEach((btn) => {
       btn.classList.toggle("activa", btn.dataset.vista === vistaId);
     });
+
+    gestionarIntervaloChat(vistaId);
 
     if (vistaId === "vista-matches") renderMatches();
     if (vistaId === "vista-chats") renderChats();
@@ -144,6 +185,10 @@
         cambiarVista(vistaActiva.id);
       }
     } else {
+      if (intervaloChat) {
+        clearInterval(intervaloChat);
+        intervaloChat = null;
+      }
       if (nav) nav.hidden = true;
       if (btnUser) btnUser.hidden = true;
       if (btnLogout) btnLogout.hidden = true;
@@ -261,8 +306,8 @@
         btnReiniciar.addEventListener("click", async () => {
           rel.descartadosIds = [];
           indiceCandidatoActual = 0;
-          await guardarRelacionRemota(usuario.id, rel);
           renderMatches();
+          await guardarRelacionRemota(usuario.id, rel);
         });
       }
       return;
@@ -340,8 +385,8 @@
         if (!rel.descartadosIds.includes(idCand)) {
           rel.descartadosIds.push(idCand);
         }
-        await guardarRelacionRemota(usuario.id, rel);
         renderMatches();
+        await guardarRelacionRemota(usuario.id, rel);
       });
     }
 
@@ -359,30 +404,29 @@
           rel.conversaciones[String(idCand)] = [];
         }
 
-        const relOtroFresco =
-          typeof obtenerRelacionFrescaUsuario === "function"
-            ? await obtenerRelacionFrescaUsuario(idCand)
-            : obtenerRelacionDeId(idCand);
-
-        const ambosHicieronMatch = (relOtroFresco.matchesIds || []).includes(idUsuario);
+        const relOtro = obtenerRelacionDeId(idCand);
+        const ambosHicieronMatch = (relOtro.matchesIds || []).includes(idUsuario);
         if (ambosHicieronMatch) {
-          if (!relOtroFresco.chatActivoId) {
-            relOtroFresco.chatActivoId = idUsuario;
+          if (!relOtro.chatActivoId) relOtro.chatActivoId = idUsuario;
+          if (!Array.isArray(relOtro.conversaciones[String(idUsuario)])) {
+            relOtro.conversaciones[String(idUsuario)] = [];
           }
-          if (!Array.isArray(relOtroFresco.conversaciones[String(idUsuario)])) {
-            relOtroFresco.conversaciones[String(idUsuario)] = [];
-          }
-          estadoApp.relacionesPorUsuario[idCand] = relOtroFresco;
-          await Promise.all([
-            guardarRelacionRemota(idUsuario, rel),
-            guardarRelacionRemota(idCand, relOtroFresco)
-          ]);
-          alert(`¡Match mutuo con ${cand.nombre}! Ya pueden conversar en Chats.`);
-        } else {
-          await guardarRelacionRemota(idUsuario, rel);
         }
 
         renderMatches();
+
+        await guardarRelacionRemota(idUsuario, rel);
+        if (typeof obtenerRelacionFrescaUsuario === "function") {
+          const relOtroFresco = await obtenerRelacionFrescaUsuario(idCand);
+          if ((relOtroFresco.matchesIds || []).includes(idUsuario)) {
+            if (!relOtroFresco.chatActivoId) relOtroFresco.chatActivoId = idUsuario;
+            if (!Array.isArray(relOtroFresco.conversaciones[String(idUsuario)])) {
+              relOtroFresco.conversaciones[String(idUsuario)] = [];
+            }
+            estadoApp.relacionesPorUsuario[idCand] = relOtroFresco;
+            await guardarRelacionRemota(idCand, relOtroFresco);
+          }
+        }
       });
     }
   }
@@ -511,8 +555,8 @@
         btn.addEventListener("click", async () => {
           matchSeleccionadoActual = Number(m.id);
           rel.chatActivoId = Number(m.id);
-          if (usuario) await guardarRelacionRemota(usuario.id, rel);
           renderChats();
+          if (usuario) await guardarRelacionRemota(usuario.id, rel);
         });
         pillsWrap.appendChild(btn);
       });
@@ -553,6 +597,59 @@
         }
       });
       box.scrollTop = box.scrollHeight;
+    }
+  }
+
+  async function despacharMensajeInstantaneo(itemMensaje) {
+    const usuario = obtenerUsuarioActual();
+    if (!usuario || !matchSeleccionadoActual) return;
+
+    const idRem = Number(usuario.id);
+    const idDest = Number(matchSeleccionadoActual);
+    const relRem = obtenerRelacionActual();
+    const relDest = obtenerRelacionDeId(idDest);
+
+    if (!relRem.matchesIds.includes(idDest)) relRem.matchesIds.push(idDest);
+    relRem.chatActivoId = idDest;
+    if (!Array.isArray(relRem.conversaciones[String(idDest)])) {
+      relRem.conversaciones[String(idDest)] = [];
+    }
+    relRem.conversaciones[String(idDest)].push({
+      ...itemMensaje,
+      tipo: itemMensaje.tipo === "plan" ? "plan" : "mio"
+    });
+
+    if (!relDest.matchesIds.includes(idRem)) relDest.matchesIds.push(idRem);
+    if (!relDest.chatActivoId) relDest.chatActivoId = idRem;
+    if (!Array.isArray(relDest.conversaciones[String(idRem)])) {
+      relDest.conversaciones[String(idRem)] = [];
+    }
+    relDest.conversaciones[String(idRem)].push({
+      ...itemMensaje,
+      tipo: itemMensaje.tipo === "plan" ? "plan" : "ellos"
+    });
+
+    renderChats();
+
+    sincronizandoChat = true;
+    try {
+      if (typeof enviarMensajeRapidoEntreUsuarios === "function") {
+        const res = await enviarMensajeRapidoEntreUsuarios(
+          idRem,
+          idDest,
+          itemMensaje,
+          relRem,
+          relDest
+        );
+        estadoApp.relacionesPorUsuario[idRem] = res.relRemitente;
+        estadoApp.relacionesPorUsuario[idDest] = res.relDestinatario;
+      } else if (typeof enviarMensajeEntreUsuarios === "function") {
+        const res = await enviarMensajeEntreUsuarios(idRem, idDest, itemMensaje);
+        estadoApp.relacionesPorUsuario[idRem] = res.relRemitente;
+        estadoApp.relacionesPorUsuario[idDest] = res.relDestinatario;
+      }
+    } finally {
+      sincronizandoChat = false;
     }
   }
 
@@ -672,8 +769,8 @@
             ? asistentes.filter((a) => a !== nombreUsuario)
             : [...asistentes, nombreUsuario];
           ses.asistentes = nuevosAsistentes;
-          await actualizarAsistentesSesionRemota(ses.id, nuevosAsistentes);
           renderSesiones();
+          await actualizarAsistentesSesionRemota(ses.id, nuevosAsistentes);
         });
       }
 
@@ -731,22 +828,6 @@
       });
     }
 
-    const listaDominaActual = document.getElementById("lista-domina-actual");
-    if (listaDominaActual) {
-      const extras = [...dominaSet].filter((c) => !CATALOGO_CURSOS.includes(c));
-      listaDominaActual.innerHTML = extras
-        .map(
-          (c) =>
-            `<button type="button" class="chip-curso-toggle activo-domina" data-quitar-domina="${c}">✓ ${c} ✕</button>`
-        )
-        .join("");
-      listaDominaActual.querySelectorAll("[data-quitar-domina]").forEach((btn) => {
-        btn.addEventListener("click", () =>
-          alternarCursoUsuario(usuario, "domina", btn.dataset.quitarDomina)
-        );
-      });
-    }
-
     const wrapNecesita = document.getElementById("chips-cursos-necesita");
     if (wrapNecesita) {
       wrapNecesita.innerHTML = "";
@@ -758,22 +839,6 @@
         btn.textContent = activa ? `! ${curso}` : curso;
         btn.addEventListener("click", () => alternarCursoUsuario(usuario, "necesita", curso));
         wrapNecesita.appendChild(btn);
-      });
-    }
-
-    const listaNecesitaActual = document.getElementById("lista-necesita-actual");
-    if (listaNecesitaActual) {
-      const extrasNec = [...necesitaSet].filter((c) => !CATALOGO_CURSOS.includes(c));
-      listaNecesitaActual.innerHTML = extrasNec
-        .map(
-          (c) =>
-            `<button type="button" class="chip-curso-toggle activo-necesita" data-quitar-necesita="${c}">! ${c} ✕</button>`
-        )
-        .join("");
-      listaNecesitaActual.querySelectorAll("[data-quitar-necesita]").forEach((btn) => {
-        btn.addEventListener("click", () =>
-          alternarCursoUsuario(usuario, "necesita", btn.dataset.quitarNecesita)
-        );
       });
     }
   }
@@ -859,8 +924,8 @@
               setDisp.add(pos);
             }
             usuario.disponibilidad = [...setDisp].sort((a, b) => a - b);
-            await actualizarCuentaRemota(usuario);
             renderPerfil();
+            await actualizarCuentaRemota(usuario);
           });
 
           grilla.appendChild(btn);
@@ -875,6 +940,17 @@
   }
 
   function enlazarEventos() {
+    document.addEventListener("visibilitychange", async () => {
+      if (!document.hidden && obtenerUsuarioActual() && typeof obtenerRelacionFrescaUsuario === "function") {
+        const usuario = obtenerUsuarioActual();
+        const fresca = await obtenerRelacionFrescaUsuario(usuario.id);
+        estadoApp.relacionesPorUsuario[Number(usuario.id)] = fresca;
+        if (document.getElementById("vista-chats")?.classList.contains("activa")) {
+          renderChats();
+        }
+      }
+    });
+
     const tabRegistro = document.getElementById("tab-ir-registro");
     const tabLogin = document.getElementById("tab-ir-login");
 
@@ -1006,25 +1082,16 @@
     if (formPlan) {
       formPlan.addEventListener("submit", async (e) => {
         e.preventDefault();
-        const usuario = obtenerUsuarioActual();
         const lugarInput = document.getElementById("plan-lugar");
         const horaInput = document.getElementById("plan-hora");
         const lugar = lugarInput?.value.trim() || "";
         const hora = horaInput?.value.trim() || "";
-        if (!usuario || !matchSeleccionadoActual || !lugar || !hora) return;
-
-        const res = await enviarMensajeEntreUsuarios(usuario.id, matchSeleccionadoActual, {
-          tipo: "plan",
-          lugar,
-          hora
-        });
-        estadoApp.relacionesPorUsuario[Number(usuario.id)] = res.relRemitente;
-        estadoApp.relacionesPorUsuario[Number(matchSeleccionadoActual)] = res.relDestinatario;
+        if (!lugar || !hora) return;
 
         lugarInput.value = "";
         horaInput.value = "";
         formPlan.hidden = true;
-        renderChats();
+        await despacharMensajeInstantaneo({ tipo: "plan", lugar, hora });
       });
     }
 
@@ -1032,20 +1099,12 @@
     if (formMensaje) {
       formMensaje.addEventListener("submit", async (e) => {
         e.preventDefault();
-        const usuario = obtenerUsuarioActual();
         const input = document.getElementById("input-mensaje");
         const texto = input?.value.trim() || "";
-        if (!usuario || !matchSeleccionadoActual || !texto) return;
-
-        const res = await enviarMensajeEntreUsuarios(usuario.id, matchSeleccionadoActual, {
-          tipo: "mio",
-          texto
-        });
-        estadoApp.relacionesPorUsuario[Number(usuario.id)] = res.relRemitente;
-        estadoApp.relacionesPorUsuario[Number(matchSeleccionadoActual)] = res.relDestinatario;
+        if (!texto) return;
 
         input.value = "";
-        renderChats();
+        await despacharMensajeInstantaneo({ tipo: "mio", texto });
       });
     }
 
@@ -1082,9 +1141,9 @@
         }
         matchSeleccionadoActual = rel.chatActivoId || null;
 
-        await guardarRelacionRemota(usuario.id, rel);
         renderChats();
         renderMatches();
+        await guardarRelacionRemota(usuario.id, rel);
       });
     }
 
@@ -1125,11 +1184,10 @@
         };
 
         estadoApp.sesiones.unshift(nuevaSesion);
-        await crearSesionRemota(nuevaSesion);
-
         formNuevaSesion.reset();
         if (panelNuevaSesion) panelNuevaSesion.hidden = true;
         renderSesiones();
+        await crearSesionRemota(nuevaSesion);
       });
     }
 
@@ -1176,24 +1234,8 @@
         usuario.bio = document.getElementById("edit-bio")?.value.trim() || usuario.bio;
 
         if (panelEditarPerfil) panelEditarPerfil.hidden = true;
-        await actualizarCuentaRemota(usuario);
         renderPerfil();
-      });
-    }
-
-    const formCursoCustom = document.getElementById("form-agregar-curso-custom");
-    if (formCursoCustom) {
-      formCursoCustom.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const usuario = obtenerUsuarioActual();
-        const inputCurso = document.getElementById("input-curso-custom");
-        const selectTipo = document.getElementById("select-tipo-curso-custom");
-        const curso = inputCurso?.value.trim() || "";
-        const tipo = selectTipo?.value || "domina";
-        if (!usuario || !curso) return;
-
-        inputCurso.value = "";
-        await alternarCursoUsuario(usuario, tipo, curso);
+        await actualizarCuentaRemota(usuario);
       });
     }
   }
