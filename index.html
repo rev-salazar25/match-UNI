@@ -308,6 +308,15 @@
           </div>
 
           <p id="perfil-bio" class="perfil-bio">Tu descripción aparecerá aquí.</p>
+
+          <div class="perfil-banner-categoria" style="margin-top: 12px;">
+            <img
+              id="perfil-imagen-categoria"
+              src="assets/img/Banner-Estudio.jpg"
+              alt="Banner de categoría"
+              style="width: 100%; height: 140px; object-fit: cover; border-radius: 12px; display: block;"
+            />
+          </div>
         </div>
 
         <!-- Formulario Editar Perfil -->
@@ -340,15 +349,26 @@
               </label>
             </div>
 
-            <label>
-              Carrera profesional
-              <select id="edit-carrera" name="carrera" required>
-                <option value="Inteligencia Artificial">Inteligencia Artificial</option>
-                <option value="Sistemas">Sistemas</option>
-                <option value="Software">Software</option>
-                <option value="Industrial">Industrial</option>
-              </select>
-            </label>
+            <div class="fila-2">
+              <label>
+                Carrera profesional
+                <select id="edit-carrera" name="carrera" required>
+                  <option value="Inteligencia Artificial">Inteligencia Artificial</option>
+                  <option value="Sistemas">Sistemas</option>
+                  <option value="Software">Software</option>
+                  <option value="Industrial">Industrial</option>
+                </select>
+              </label>
+
+              <label>
+                Categoría principal
+                <select id="edit-categoria" required>
+                  <option value="Estudio">Estudio</option>
+                  <option value="Networking">Networking</option>
+                  <option value="Actividades">Actividades</option>
+                </select>
+              </label>
+            </div>
 
             <label>
               Bio / Descripción breve
