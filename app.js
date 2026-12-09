@@ -7,6 +7,20 @@
 
   const IMAGEN_YUI = "assets/img/calendario-yui.jpg";
 
+  const CATALOGO_CURSOS =
+    typeof CURSOS_BASE !== "undefined" && Array.isArray(CURSOS_BASE)
+      ? CURSOS_BASE
+      : [
+          "Programación",
+          "Cálculo Diferencial",
+          "Cálculo Integral",
+          "Química General",
+          "Física I",
+          "IA",
+          "Diseño UX",
+          "Investigación"
+        ];
+
   let estadoApp = {
     sesionActivaId: null,
     cuentas: [],
@@ -23,6 +37,19 @@
     return estadoApp.cuentas.find((u) => Number(u.id) === Number(estadoApp.sesionActivaId)) || null;
   }
 
+  function obtenerRelacionDeId(usuarioId) {
+    const id = Number(usuarioId);
+    if (!estadoApp.relacionesPorUsuario[id]) {
+      estadoApp.relacionesPorUsuario[id] = {
+        matchesIds: [],
+        descartadosIds: [],
+        chatActivoId: null,
+        conversaciones: {}
+      };
+    }
+    return estadoApp.relacionesPorUsuario[id];
+  }
+
   function obtenerRelacionActual() {
     const usuario = obtenerUsuarioActual();
     if (!usuario) {
@@ -33,16 +60,7 @@
         conversaciones: {}
       };
     }
-    const id = Number(usuario.id);
-    if (!estadoApp.relacionesPorUsuario[id]) {
-      estadoApp.relacionesPorUsuario[id] = {
-        matchesIds: [],
-        descartadosIds: [],
-        chatActivoId: null,
-        conversaciones: {}
-      };
-    }
-    return estadoApp.relacionesPorUsuario[id];
+    return obtenerRelacionDeId(usuario.id);
   }
 
   function obtenerIniciales(nombre = "") {
@@ -212,10 +230,11 @@
   function renderMatches() {
     sincronizarTabsCategoriasMatches();
 
+    const usuario = obtenerUsuarioActual();
     const rel = obtenerRelacionActual();
     const contador = document.getElementById("contador-matches");
     const zona = document.getElementById("zona-candidato");
-    if (!zona) return;
+    if (!zona || !usuario) return;
 
     if (contador) {
       const totalMatches = (rel.matchesIds || []).length;
@@ -240,8 +259,6 @@
       const btnReiniciar = document.getElementById("btn-reiniciar-descartados");
       if (btnReiniciar) {
         btnReiniciar.addEventListener("click", async () => {
-          const usuario = obtenerUsuarioActual();
-          if (!usuario) return;
           rel.descartadosIds = [];
           indiceCandidatoActual = 0;
           await guardarRelacionRemota(usuario.id, rel);
@@ -259,13 +276,27 @@
     const cand = item.candidato;
     const catCard = cand.categoria || "Estudio";
     const imgSrc = imagenPorCategoria(catCard);
-    const etiquetas = [...new Set([...(cand.cursosDomina || []), ...(cand.cursosNecesita || [])])];
+
+    const relCand = obtenerRelacionDeId(cand.id);
+    const yaMeDioLike = (relCand.matchesIds || []).includes(Number(usuario.id));
+
+    const dominaCand = cand.cursosDomina || [];
+    const necesitaCand = cand.cursosNecesita || [];
+    const etiquetas = [...new Set([...dominaCand, ...necesitaCand])];
+
+    const detalleCompatibilidad = [];
+    if ((item.bEnsenaAA || []).length) {
+      detalleCompatibilidad.push(`Te apoya en: ${item.bEnsenaAA.join(", ")}`);
+    }
+    if ((item.aEnsenaAB || []).length) {
+      detalleCompatibilidad.push(`Puedes apoyarle en: ${item.aEnsenaAB.join(", ")}`);
+    }
 
     zona.innerHTML = `
       <article class="tarjeta-candidato">
         <div class="portada-candidato" style="background-image:url('${imgSrc}');background-size:cover;background-position:center;">
           <span class="badge-coincidencias">${item.porcentaje}% compatibilidad</span>
-          <span class="badge-categoria-card">${catCard}</span>
+          <span class="badge-categoria-card">${yaMeDioLike ? `${catCard} • ¡Te dio like!` : catCard}</span>
           <div class="portada-iniciales-respaldo">${obtenerIniciales(cand.nombre)}</div>
         </div>
         <div class="cuerpo-candidato">
@@ -275,14 +306,28 @@
           </div>
           <p class="candidato-rol">${cand.procedencia || "UNI"}</p>
           <p class="candidato-bio">${cand.bio || "Compañero de la comunidad UNI."}</p>
+          ${
+            detalleCompatibilidad.length
+              ? `<p class="compatibilidad-detalle">${detalleCompatibilidad.join(" • ")}</p>`
+              : ""
+          }
           <div class="chips-wrap">
-            ${etiquetas.map((tag) => `<span class="chip-interes">${tag}</span>`).join("")}
+            ${
+              etiquetas.length
+                ? etiquetas
+                    .map((tag) => {
+                      const esDomina = dominaCand.includes(tag);
+                      return `<span class="chip-interes ${esDomina ? "domina" : ""}">${esDomina ? "★ " : ""}${tag}</span>`;
+                    })
+                    .join("")
+                : `<span class="ayuda-mini">Aún no registró cursos específicos</span>`
+            }
           </div>
         </div>
       </article>
       <div class="acciones-swipe">
         <button type="button" id="btn-rechazar-cand" class="btn-swipe btn-rechazar" title="Pasar">✕</button>
-        <button type="button" id="btn-aceptar-cand" class="btn-swipe btn-aceptar" title="Conectar">♥</button>
+        <button type="button" id="btn-aceptar-cand" class="btn-swipe btn-aceptar" title="Hacer match">♥</button>
       </div>
     `;
 
@@ -291,10 +336,9 @@
 
     if (btnRechazar) {
       btnRechazar.addEventListener("click", async () => {
-        const usuario = obtenerUsuarioActual();
-        if (!usuario) return;
-        if (!rel.descartadosIds.includes(Number(cand.id))) {
-          rel.descartadosIds.push(Number(cand.id));
+        const idCand = Number(cand.id);
+        if (!rel.descartadosIds.includes(idCand)) {
+          rel.descartadosIds.push(idCand);
         }
         await guardarRelacionRemota(usuario.id, rel);
         renderMatches();
@@ -303,9 +347,9 @@
 
     if (btnAceptar) {
       btnAceptar.addEventListener("click", async () => {
-        const usuario = obtenerUsuarioActual();
-        if (!usuario) return;
+        const idUsuario = Number(usuario.id);
         const idCand = Number(cand.id);
+
         if (!rel.matchesIds.includes(idCand)) {
           rel.matchesIds.push(idCand);
         }
@@ -314,7 +358,30 @@
         if (!Array.isArray(rel.conversaciones[String(idCand)])) {
           rel.conversaciones[String(idCand)] = [];
         }
-        await guardarRelacionRemota(usuario.id, rel);
+
+        const relOtroFresco =
+          typeof obtenerRelacionFrescaUsuario === "function"
+            ? await obtenerRelacionFrescaUsuario(idCand)
+            : obtenerRelacionDeId(idCand);
+
+        const ambosHicieronMatch = (relOtroFresco.matchesIds || []).includes(idUsuario);
+        if (ambosHicieronMatch) {
+          if (!relOtroFresco.chatActivoId) {
+            relOtroFresco.chatActivoId = idUsuario;
+          }
+          if (!Array.isArray(relOtroFresco.conversaciones[String(idUsuario)])) {
+            relOtroFresco.conversaciones[String(idUsuario)] = [];
+          }
+          estadoApp.relacionesPorUsuario[idCand] = relOtroFresco;
+          await Promise.all([
+            guardarRelacionRemota(idUsuario, rel),
+            guardarRelacionRemota(idCand, relOtroFresco)
+          ]);
+          alert(`¡Match mutuo con ${cand.nombre}! Ya pueden conversar en Chats.`);
+        } else {
+          await guardarRelacionRemota(idUsuario, rel);
+        }
+
         renderMatches();
       });
     }
@@ -343,7 +410,7 @@
         <p class="perfil-bio">${cand.bio || "Sin descripción."}</p>
       </div>
       <div class="bloque-detalle-perfil">
-        <h4>Cursos que domina</h4>
+        <h4>Cursos que sí domina</h4>
         <div class="chips-wrap">
           ${
             (cand.cursosDomina || []).length
@@ -353,7 +420,7 @@
         </div>
       </div>
       <div class="bloque-detalle-perfil">
-        <h4>Cursos donde busca apoyo</h4>
+        <h4>Cursos que no domina (busca apoyo)</h4>
         <div class="chips-wrap">
           ${
             (cand.cursosNecesita || []).length
@@ -368,6 +435,7 @@
   }
 
   function renderChats() {
+    const usuario = obtenerUsuarioActual();
     const rel = obtenerRelacionActual();
     const selector = document.getElementById("selector-conversaciones");
     const pillsWrap = document.getElementById("lista-pills-chat");
@@ -375,14 +443,53 @@
     const vacio = document.getElementById("chat-vacio");
     const btnTogglePlan = document.getElementById("btn-toggle-plan");
 
-    const matches = estadoApp.cuentas.filter((c) => (rel.matchesIds || []).includes(Number(c.id)));
+    const misMatchesIds = new Set((rel.matchesIds || []).map(Number));
+    const matches = estadoApp.cuentas.filter((c) => {
+      const idCand = Number(c.id);
+      if (!misMatchesIds.has(idCand)) return false;
+      const relCand = obtenerRelacionDeId(idCand);
+      const ellosTambienHicieronMatch = (relCand.matchesIds || []).includes(Number(usuario?.id));
+      const yaHayMensajes =
+        Array.isArray(rel.conversaciones?.[String(idCand)]) &&
+        rel.conversaciones[String(idCand)].length > 0;
+      return ellosTambienHicieronMatch || yaHayMensajes;
+    });
 
     if (!matches.length) {
-      if (selector) selector.hidden = true;
-      if (activoCont) activoCont.hidden = true;
-      if (btnTogglePlan) btnTogglePlan.hidden = true;
-      if (vacio) vacio.hidden = false;
+      if (selector) {
+        selector.hidden = true;
+        selector.style.display = "none";
+      }
+      if (activoCont) {
+        activoCont.hidden = true;
+        activoCont.style.display = "none";
+      }
+      if (btnTogglePlan) {
+        btnTogglePlan.hidden = true;
+        btnTogglePlan.style.display = "none";
+      }
+      if (vacio) {
+        vacio.hidden = false;
+        vacio.style.display = "";
+      }
       return;
+    }
+
+    if (vacio) {
+      vacio.hidden = true;
+      vacio.style.display = "none";
+    }
+    if (selector) {
+      selector.hidden = false;
+      selector.style.display = "";
+    }
+    if (activoCont) {
+      activoCont.hidden = false;
+      activoCont.style.display = "";
+    }
+    if (btnTogglePlan) {
+      btnTogglePlan.hidden = false;
+      btnTogglePlan.style.display = "";
     }
 
     const idActual =
@@ -394,11 +501,6 @@
 
     matchSeleccionadoActual = idActual;
 
-    if (vacio) vacio.hidden = true;
-    if (selector) selector.hidden = false;
-    if (activoCont) activoCont.hidden = false;
-    if (btnTogglePlan) btnTogglePlan.hidden = false;
-
     if (pillsWrap) {
       pillsWrap.innerHTML = "";
       matches.forEach((m) => {
@@ -407,7 +509,6 @@
         btn.className = `pill-contacto ${Number(m.id) === idActual ? "activa" : ""}`;
         btn.textContent = m.nombre;
         btn.addEventListener("click", async () => {
-          const usuario = obtenerUsuarioActual();
           matchSeleccionadoActual = Number(m.id);
           rel.chatActivoId = Number(m.id);
           if (usuario) await guardarRelacionRemota(usuario.id, rel);
@@ -496,12 +597,12 @@
         ? compararDisponibilidades(usuario.disponibilidad || [], compañero.disponibilidad || [])
         : { bloques: [], coincidentes: 0 };
 
-    const diasHeader = ["L", "M", "M", "J", "V"];
+    const diasHeader = ["Lun", "Mar", "Mié", "Jue", "Vie"];
     const turnosHeader = ["Mañana", "Tarde", "Noche"];
 
     let html = `
       <div class="fila-dias-header">
-        <span></span>
+        <span>Turno</span>
         ${diasHeader.map((d) => `<span>${d}</span>`).join("")}
       </div>
     `;
@@ -512,9 +613,15 @@
         const pos = idxTurno * 5 + idxDia;
         const bloque = resultado.bloques[pos];
         let claseEstado = "";
-        if (bloque?.estado === "ambos") claseEstado = "libre-ambos";
-        else if (bloque?.estado === "uno") claseEstado = "libre-uno";
-        html += `<div class="celda-horario ${claseEstado}" title="${diasHeader[idxDia]} - ${turno}"></div>`;
+        let etiquetaCelda = "—";
+        if (bloque?.estado === "ambos") {
+          claseEstado = "libre-ambos";
+          etiquetaCelda = "Ambos";
+        } else if (bloque?.estado === "uno") {
+          claseEstado = "libre-uno";
+          etiquetaCelda = "1 libre";
+        }
+        html += `<div class="celda-horario ${claseEstado}" title="${diasHeader[idxDia]} - ${turno}">${etiquetaCelda}</div>`;
       }
       html += `</div>`;
     });
@@ -574,6 +681,103 @@
     });
   }
 
+  async function alternarCursoUsuario(usuario, tipo, curso) {
+    const limpio = String(curso || "").trim();
+    if (!limpio) return;
+
+    if (!Array.isArray(usuario.cursosDomina)) usuario.cursosDomina = [];
+    if (!Array.isArray(usuario.cursosNecesita)) usuario.cursosNecesita = [];
+
+    if (tipo === "domina") {
+      if (usuario.cursosDomina.includes(limpio)) {
+        usuario.cursosDomina = usuario.cursosDomina.filter((c) => c !== limpio);
+      } else {
+        usuario.cursosDomina.push(limpio);
+        usuario.cursosNecesita = usuario.cursosNecesita.filter((c) => c !== limpio);
+      }
+    } else {
+      if (usuario.cursosNecesita.includes(limpio)) {
+        usuario.cursosNecesita = usuario.cursosNecesita.filter((c) => c !== limpio);
+      } else {
+        usuario.cursosNecesita.push(limpio);
+        usuario.cursosDomina = usuario.cursosDomina.filter((c) => c !== limpio);
+      }
+    }
+
+    renderPerfil();
+    await actualizarCuentaRemota(usuario);
+  }
+
+  function renderSeccionCursosPerfil(usuario) {
+    const dominaSet = new Set(usuario.cursosDomina || []);
+    const necesitaSet = new Set(usuario.cursosNecesita || []);
+
+    const contador = document.getElementById("resumen-cursos-contador");
+    if (contador) {
+      contador.textContent = `${dominaSet.size} domina • ${necesitaSet.size} apoyo`;
+    }
+
+    const wrapDomina = document.getElementById("chips-cursos-domina");
+    if (wrapDomina) {
+      wrapDomina.innerHTML = "";
+      CATALOGO_CURSOS.forEach((curso) => {
+        const activa = dominaSet.has(curso);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `chip-curso-toggle ${activa ? "activo-domina" : ""}`;
+        btn.textContent = activa ? `✓ ${curso}` : curso;
+        btn.addEventListener("click", () => alternarCursoUsuario(usuario, "domina", curso));
+        wrapDomina.appendChild(btn);
+      });
+    }
+
+    const listaDominaActual = document.getElementById("lista-domina-actual");
+    if (listaDominaActual) {
+      const extras = [...dominaSet].filter((c) => !CATALOGO_CURSOS.includes(c));
+      listaDominaActual.innerHTML = extras
+        .map(
+          (c) =>
+            `<button type="button" class="chip-curso-toggle activo-domina" data-quitar-domina="${c}">✓ ${c} ✕</button>`
+        )
+        .join("");
+      listaDominaActual.querySelectorAll("[data-quitar-domina]").forEach((btn) => {
+        btn.addEventListener("click", () =>
+          alternarCursoUsuario(usuario, "domina", btn.dataset.quitarDomina)
+        );
+      });
+    }
+
+    const wrapNecesita = document.getElementById("chips-cursos-necesita");
+    if (wrapNecesita) {
+      wrapNecesita.innerHTML = "";
+      CATALOGO_CURSOS.forEach((curso) => {
+        const activa = necesitaSet.has(curso);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `chip-curso-toggle ${activa ? "activo-necesita" : ""}`;
+        btn.textContent = activa ? `! ${curso}` : curso;
+        btn.addEventListener("click", () => alternarCursoUsuario(usuario, "necesita", curso));
+        wrapNecesita.appendChild(btn);
+      });
+    }
+
+    const listaNecesitaActual = document.getElementById("lista-necesita-actual");
+    if (listaNecesitaActual) {
+      const extrasNec = [...necesitaSet].filter((c) => !CATALOGO_CURSOS.includes(c));
+      listaNecesitaActual.innerHTML = extrasNec
+        .map(
+          (c) =>
+            `<button type="button" class="chip-curso-toggle activo-necesita" data-quitar-necesita="${c}">! ${c} ✕</button>`
+        )
+        .join("");
+      listaNecesitaActual.querySelectorAll("[data-quitar-necesita]").forEach((btn) => {
+        btn.addEventListener("click", () =>
+          alternarCursoUsuario(usuario, "necesita", btn.dataset.quitarNecesita)
+        );
+      });
+    }
+  }
+
   function renderPerfil() {
     const usuario = obtenerUsuarioActual();
     if (!usuario) return;
@@ -621,6 +825,8 @@
       });
     }
 
+    renderSeccionCursosPerfil(usuario);
+
     const setDisp = new Set(usuario.disponibilidad.map(Number));
     const totalLibres = setDisp.size;
     if (contadorBloques) {
@@ -629,7 +835,7 @@
 
     if (grilla) {
       grilla.innerHTML = "";
-      const dias = ["L", "M", "M", "J", "V"];
+      const dias = ["Lun", "Mar", "Mié", "Jue", "Vie"];
       const turnos = ["Mañana", "Tarde", "Noche"];
 
       turnos.forEach((turno, idxTurno) => {
@@ -965,12 +1171,29 @@
           document.getElementById("edit-facultad")?.value.trim().toUpperCase() || usuario.procedencia;
         usuario.ciclo = document.getElementById("edit-ciclo")?.value || usuario.ciclo;
         usuario.carrera = document.getElementById("edit-carrera")?.value || usuario.carrera;
-        usuario.categoria = document.getElementById("edit-categoria")?.value || usuario.categoria || "Estudio";
+        usuario.categoria =
+          document.getElementById("edit-categoria")?.value || usuario.categoria || "Estudio";
         usuario.bio = document.getElementById("edit-bio")?.value.trim() || usuario.bio;
 
         if (panelEditarPerfil) panelEditarPerfil.hidden = true;
         await actualizarCuentaRemota(usuario);
         renderPerfil();
+      });
+    }
+
+    const formCursoCustom = document.getElementById("form-agregar-curso-custom");
+    if (formCursoCustom) {
+      formCursoCustom.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const usuario = obtenerUsuarioActual();
+        const inputCurso = document.getElementById("input-curso-custom");
+        const selectTipo = document.getElementById("select-tipo-curso-custom");
+        const curso = inputCurso?.value.trim() || "";
+        const tipo = selectTipo?.value || "domina";
+        if (!usuario || !curso) return;
+
+        inputCurso.value = "";
+        await alternarCursoUsuario(usuario, tipo, curso);
       });
     }
   }
