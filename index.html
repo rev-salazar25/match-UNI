@@ -199,4 +199,196 @@
             <div class="chat-usuario-info">
               <div id="chat-avatar" class="avatar-sm">US</div>
               <div>
-                <strong id="chat-nombre">
+                <strong id="chat-nombre">Nombre</strong>
+                <p id="chat-subtitulo" class="estado-linea">En línea</p>
+              </div>
+            </div>
+            <div class="chat-acciones-match">
+              <button id="btn-ver-perfil-chat" class="btn-mini">Ver perfil</button>
+              <button id="btn-romper-match" class="btn-peligro-sm">Deshacer match</button>
+            </div>
+          </div>
+
+          <form id="form-plan" class="form-plan" hidden>
+            <input type="text" id="plan-lugar" placeholder="Lugar (Ej. Biblioteca Central)" required />
+            <input type="text" id="plan-hora" placeholder="Día y hora (Ej. Jueves 4pm)" required />
+            <button type="submit" class="btn-naranja-sm">Enviar plan</button>
+          </form>
+
+          <div id="mensajes-box" class="mensajes-box"></div>
+
+          <form id="form-mensaje" class="form-mensaje">
+            <input type="text" id="input-mensaje" placeholder="Escribe un mensaje..." autocomplete="off" required />
+            <button type="submit" class="btn-enviar-msg">➤</button>
+          </form>
+        </div>
+
+        <div id="chat-vacio" class="vacio-app">
+          <p>Aún no tienes conversaciones activas. Dale me gusta a alguien en <strong>Matches</strong> para empezar a coordinar.</p>
+        </div>
+      </section>
+
+      <!-- VISTA 3: HORARIOS -->
+      <section id="vista-horarios" class="vista">
+        <div class="cabecera-seccion">
+          <h2>Cruce de horarios</h2>
+        </div>
+
+        <div class="selector-conversaciones">
+          <span class="label-mini">Comparar con:</span>
+          <div id="lista-pills-horario" class="pills-scroll"></div>
+        </div>
+
+        <div id="matriz-horarios" class="matriz-wrap"></div>
+
+        <div id="resumen-cruce" class="resumen-cruce">
+          <p id="texto-coincidencias">Selecciona un match para comparar sus bloques libres.</p>
+          <div class="leyenda-cruce">
+            <span><i class="muestra-horario muestra-ambos"></i> Ambos libres</span>
+            <span><i class="muestra-horario muestra-uno"></i> Solo uno libre</span>
+            <span><i class="muestra-horario muestra-no"></i> No disponible</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- VISTA 4: SESIONES -->
+      <section id="vista-sesiones" class="vista">
+        <div class="cabecera-seccion">
+          <h2>Sesiones grupales</h2>
+          <button id="btn-nueva-sesion" class="btn-mini">+ Crear sesión</button>
+        </div>
+
+        <div id="panel-nueva-sesion" class="panel-editor" hidden>
+          <form id="form-nueva-sesion" class="form-app">
+            <label>
+              Tema o curso
+              <input type="text" id="sesion-titulo" placeholder="Ej. Repaso Parcial Cálculo Diferencial" required />
+            </label>
+            <div class="fila-2">
+              <label>
+                Lugar
+                <input type="text" id="sesion-lugar" placeholder="Ej. Sala de estudio FIIS" required />
+              </label>
+              <label>
+                Horario
+                <input type="text" id="sesion-horario" placeholder="Ej. Viernes 3:00 PM" required />
+              </label>
+            </div>
+            <div class="fila-botones">
+              <button type="submit" class="btn-naranja">Publicar sesión</button>
+              <button type="button" id="btn-cancelar-sesion" class="btn-gris">Cancelar</button>
+            </div>
+          </form>
+        </div>
+
+        <div id="lista-sesiones" class="lista-sesiones"></div>
+      </section>
+
+      <!-- VISTA 5: PERFIL -->
+      <section id="vista-perfil" class="vista">
+        <div class="cabecera-seccion">
+          <h2>Mi perfil</h2>
+          <button id="btn-editar-perfil" class="btn-mini">Editar datos</button>
+        </div>
+
+        <div class="card-perfil">
+          <div class="perfil-cabecera">
+            <div id="perfil-avatar" class="avatar-iniciales">US</div>
+            <div>
+              <h3 id="perfil-nombre" class="perfil-nombre">Usuario <span class="verificado-dot">✔</span></h3>
+              <p id="perfil-procedencia" class="perfil-procedencia">FACULTAD • CICLO</p>
+            </div>
+          </div>
+
+          <div class="perfil-meta-pills">
+            <span id="perfil-carrera-pill" class="pill-dato">Carrera</span>
+            <span id="perfil-categoria-pill" class="pill-dato">Categoría</span>
+            <span id="perfil-genero-pill" class="pill-dato">Género</span>
+          </div>
+
+          <p id="perfil-bio" class="perfil-bio">Tu descripción aparecerá aquí.</p>
+        </div>
+
+        <!-- Formulario Editar Perfil -->
+        <div id="panel-editar-perfil" class="panel-editor" hidden>
+          <form id="form-editar-perfil" class="form-app">
+            <label>
+              Nombre completo
+              <input type="text" id="edit-nombre" required />
+            </label>
+
+            <div class="fila-2">
+              <label>
+                Facultad / Procedencia
+                <input type="text" id="edit-facultad" required />
+              </label>
+              <label>
+                Ciclo actual
+                <select id="edit-ciclo" required>
+                  <option value="1er ciclo">1er ciclo</option>
+                  <option value="2do ciclo">2do ciclo</option>
+                  <option value="3er ciclo">3er ciclo</option>
+                  <option value="4to ciclo">4to ciclo</option>
+                  <option value="5to ciclo">5to ciclo</option>
+                  <option value="6to ciclo">6to ciclo</option>
+                  <option value="7mo ciclo">7mo ciclo</option>
+                  <option value="8vo ciclo">8vo ciclo</option>
+                  <option value="9no ciclo">9no ciclo</option>
+                  <option value="10mo ciclo">10mo ciclo</option>
+                </select>
+              </label>
+            </div>
+
+            <label>
+              Carrera profesional
+              <select id="edit-carrera" name="carrera" required>
+                <option value="Inteligencia Artificial">Inteligencia Artificial</option>
+                <option value="Sistemas">Sistemas</option>
+                <option value="Software">Software</option>
+                <option value="Industrial">Industrial</option>
+              </select>
+            </label>
+
+            <label>
+              Bio / Descripción breve
+              <input type="text" id="edit-bio" required />
+            </label>
+
+            <div class="fila-botones">
+              <button type="submit" class="btn-naranja">Guardar cambios</button>
+              <button type="button" id="btn-cancelar-edicion" class="btn-gris">Cancelar</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Disponibilidad semanal -->
+        <div class="bloque-app">
+          <div class="bloque-titulo-fila">
+            <h3>Mi disponibilidad semanal</h3>
+            <span id="contador-bloques-perfil" class="badge-naranja">0 bloques libres</span>
+          </div>
+          <p class="ayuda-mini">Toca los bloques en los que estás libre para estudiar o reunirte.</p>
+          <div id="grilla-disponibilidad-perfil" class="grilla-15"></div>
+          <div class="mascota-calendario-wrap">
+            <img src="calendario-yui.jpg" alt="Decoración calendario" class="mascota-calendario-img" />
+            <span class="mascota-calendario-nota">¡Marca tus bloques libres!</span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Modal para ver perfil del match -->
+  <div id="modal-perfil-match" class="modal-perfil-overlay">
+    <div class="modal-perfil-card">
+      <div class="modal-perfil-top">
+        <h3 id="modal-perfil-titulo">Perfil del compañero</h3>
+        <button id="btn-cerrar-modal-perfil" class="btn-mini">Cerrar</button>
+      </div>
+      <div id="modal-perfil-cuerpo" class="modal-perfil-cuerpo"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
