@@ -486,6 +486,11 @@
     const activoCont = document.getElementById("chat-activo-contenedor");
     const vacio = document.getElementById("chat-vacio");
     const btnTogglePlan = document.getElementById("btn-toggle-plan");
+    const formPlan = document.getElementById("form-plan");
+
+    if (formPlan) {
+      formPlan.hidden = true;
+    }
 
     const misMatchesIds = new Set((rel.matchesIds || []).map(Number));
     const matches = estadoApp.cuentas.filter((c) => {
@@ -1074,8 +1079,12 @@
     const btnTogglePlan = document.getElementById("btn-toggle-plan");
     const formPlan = document.getElementById("form-plan");
     if (btnTogglePlan && formPlan) {
+      formPlan.hidden = true;
       btnTogglePlan.addEventListener("click", () => {
         formPlan.hidden = !formPlan.hidden;
+        if (!formPlan.hidden) {
+          document.getElementById("plan-lugar")?.focus();
+        }
       });
     }
 
