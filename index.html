@@ -15,8 +15,8 @@
         <span>UNI Conecta</span>
       </div>
       <div class="topbar-links">
-        <button id="btn-topbar-usuario" class="btn-topbar-ghost" hidden>Usuario</button>
-        <button id="btn-cerrar-sesion" class="btn-topbar-ghost" hidden>Cerrar sesión</button>
+        <button type="button" id="btn-topbar-usuario" class="btn-topbar-ghost" hidden>Usuario</button>
+        <button type="button" id="btn-cerrar-sesion" class="btn-topbar-ghost" hidden>Cerrar sesión</button>
       </div>
     </div>
   </header>
@@ -25,23 +25,23 @@
     <div class="marco-celular">
       <!-- Navegación lateral (PC) / inferior (Móvil) -->
       <nav id="barra-navegacion" class="barra-inferior" hidden>
-        <button class="nav-item activa" data-vista="vista-matches">
+        <button type="button" class="nav-item activa" data-vista="vista-matches">
           <span class="icono-nav">🔥</span>
           <span class="texto-nav">Matches</span>
         </button>
-        <button class="nav-item" data-vista="vista-chats">
+        <button type="button" class="nav-item" data-vista="vista-chats">
           <span class="icono-nav">💬</span>
           <span class="texto-nav">Chats</span>
         </button>
-        <button class="nav-item" data-vista="vista-horarios">
+        <button type="button" class="nav-item" data-vista="vista-horarios">
           <span class="icono-nav">📅</span>
           <span class="texto-nav">Horarios</span>
         </button>
-        <button class="nav-item" data-vista="vista-sesiones">
+        <button type="button" class="nav-item" data-vista="vista-sesiones">
           <span class="icono-nav">📚</span>
           <span class="texto-nav">Sesiones</span>
         </button>
-        <button class="nav-item" data-vista="vista-perfil">
+        <button type="button" class="nav-item" data-vista="vista-perfil">
           <span class="icono-nav">👤</span>
           <span class="texto-nav">Perfil</span>
         </button>
@@ -174,9 +174,9 @@
         </div>
 
         <div class="tabs-categorias">
-          <button class="tab-cat activa" data-categoria="Todos">Todos</button>
-          <button class="tab-cat" data-categoria="Estudio">Estudio</button>
-          <button class="tab-cat" data-categoria="Proyectos">Proyectos</button>
+          <button type="button" class="tab-cat activa" data-categoria="Todos">Todos</button>
+          <button type="button" class="tab-cat" data-categoria="Estudio">Estudio</button>
+          <button type="button" class="tab-cat" data-categoria="Proyectos">Proyectos</button>
         </div>
 
         <div id="zona-candidato" class="zona-candidato"></div>
@@ -186,7 +186,7 @@
       <section id="vista-chats" class="vista">
         <div class="cabecera-seccion">
           <h2>Mensajes</h2>
-          <button id="btn-toggle-plan" class="btn-plan-toggle" hidden>+ Proponer junta</button>
+          <button type="button" id="btn-toggle-plan" class="btn-plan-toggle" hidden>+ Proponer junta</button>
         </div>
 
         <div id="selector-conversaciones" class="selector-conversaciones" hidden>
@@ -204,8 +204,8 @@
               </div>
             </div>
             <div class="chat-acciones-match">
-              <button id="btn-ver-perfil-chat" class="btn-mini">Ver perfil</button>
-              <button id="btn-romper-match" class="btn-peligro-sm">Deshacer match</button>
+              <button type="button" id="btn-ver-perfil-chat" class="btn-mini">Ver perfil</button>
+              <button type="button" id="btn-romper-match" class="btn-peligro-sm">Deshacer match</button>
             </div>
           </div>
 
@@ -255,7 +255,7 @@
       <section id="vista-sesiones" class="vista">
         <div class="cabecera-seccion">
           <h2>Sesiones grupales</h2>
-          <button id="btn-nueva-sesion" class="btn-mini">+ Crear sesión</button>
+          <button type="button" id="btn-nueva-sesion" class="btn-mini">+ Crear sesión</button>
         </div>
 
         <div id="panel-nueva-sesion" class="panel-editor" hidden>
@@ -288,7 +288,7 @@
       <section id="vista-perfil" class="vista">
         <div class="cabecera-seccion">
           <h2>Mi perfil</h2>
-          <button id="btn-editar-perfil" class="btn-mini">Editar datos</button>
+          <button type="button" id="btn-editar-perfil" class="btn-mini">Editar datos</button>
         </div>
 
         <div class="card-perfil">
@@ -383,7 +383,7 @@
     <div class="modal-perfil-card">
       <div class="modal-perfil-top">
         <h3 id="modal-perfil-titulo">Perfil del compañero</h3>
-        <button id="btn-cerrar-modal-perfil" class="btn-mini">Cerrar</button>
+        <button type="button" id="btn-cerrar-modal-perfil" class="btn-mini">Cerrar</button>
       </div>
       <div id="modal-perfil-cuerpo" class="modal-perfil-cuerpo"></div>
     </div>
