@@ -388,34 +388,23 @@
           </form>
         </div>
 
-        <!-- Cursos que domina y cursos que no domina -->
+        <!-- Cursos que domina y cursos que no domina (bloques seleccionables) -->
         <div class="bloque-app bloque-cursos-perfil">
           <div class="bloque-titulo-fila">
             <h3>Cursos y compatibilidad</h3>
             <span id="resumen-cursos-contador" class="badge-naranja">0 domina • 0 apoyo</span>
           </div>
-          <p class="ayuda-mini">Marca qué cursos <strong>sí dominas</strong> y cuáles <strong>no dominas</strong> (buscas apoyo). Esto define tu % de compatibilidad en Matches.</p>
+          <p class="ayuda-mini">Toca los bloques de cursos que <strong>sí dominas</strong> y los que <strong>no dominas</strong> para calcular tu % de compatibilidad en Matches.</p>
 
           <div class="subbloque-cursos">
             <h4>Cursos que SÍ domino</h4>
             <div id="chips-cursos-domina" class="chips-wrap"></div>
-            <div id="lista-domina-actual" class="chips-wrap" style="margin-top:8px;"></div>
           </div>
 
           <div class="subbloque-cursos" style="margin-top:14px;">
             <h4>Cursos que NO domino (busco ayuda)</h4>
             <div id="chips-cursos-necesita" class="chips-wrap"></div>
-            <div id="lista-necesita-actual" class="chips-wrap" style="margin-top:8px;"></div>
           </div>
-
-          <form id="form-agregar-curso-custom" class="fila-curso-custom" style="margin-top:12px;">
-            <input type="text" id="input-curso-custom" placeholder="Otro curso (Ej. Álgebra Lineal, C++)" />
-            <select id="select-tipo-curso-custom">
-              <option value="domina">Sí domino</option>
-              <option value="necesita">No domino</option>
-            </select>
-            <button type="submit" class="btn-mini">Agregar</button>
-          </form>
         </div>
 
         <!-- Disponibilidad semanal -->
