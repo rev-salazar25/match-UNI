@@ -591,6 +591,7 @@
     const generoPill = document.getElementById("perfil-genero-pill");
     const bio = document.getElementById("perfil-bio");
     const imgCategoriaPerfil = document.getElementById("perfil-imagen-categoria");
+    const selectorCat = document.getElementById("selector-categoria-perfil");
     const contadorBloques = document.getElementById("contador-bloques-perfil");
     const grilla = document.getElementById("grilla-disponibilidad-perfil");
 
@@ -605,6 +606,19 @@
     if (imgCategoriaPerfil) {
       imgCategoriaPerfil.src = imagenPorCategoria(categoriaActual);
       imgCategoriaPerfil.alt = `Banner de ${categoriaActual}`;
+    }
+
+    if (selectorCat) {
+      selectorCat.querySelectorAll("[data-perfil-categoria]").forEach((btn) => {
+        const catBtn = btn.dataset.perfilCategoria;
+        btn.classList.toggle("activa", catBtn === categoriaActual);
+        btn.onclick = async () => {
+          if (usuario.categoria === catBtn) return;
+          usuario.categoria = catBtn;
+          renderPerfil();
+          await actualizarCuentaRemota(usuario);
+        };
+      });
     }
 
     const setDisp = new Set(usuario.disponibilidad.map(Number));
