@@ -25,6 +25,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 html,
 body {
   margin: 0;
@@ -680,7 +684,7 @@ body {
   gap: 8px;
 }
 
-.form-plan {
+.form-plan:not([hidden]) {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
