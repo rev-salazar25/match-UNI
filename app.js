@@ -582,6 +582,7 @@
       usuario.disponibilidad = [];
     }
 
+    const categoriaActual = usuario.categoria || "Estudio";
     const avatar = document.getElementById("perfil-avatar");
     const nombre = document.getElementById("perfil-nombre");
     const procedencia = document.getElementById("perfil-procedencia");
@@ -589,6 +590,7 @@
     const categoriaPill = document.getElementById("perfil-categoria-pill");
     const generoPill = document.getElementById("perfil-genero-pill");
     const bio = document.getElementById("perfil-bio");
+    const imgCategoriaPerfil = document.getElementById("perfil-imagen-categoria");
     const contadorBloques = document.getElementById("contador-bloques-perfil");
     const grilla = document.getElementById("grilla-disponibilidad-perfil");
 
@@ -596,9 +598,14 @@
     if (nombre) nombre.innerHTML = `${usuario.nombre} <span class="verificado-dot">✔</span>`;
     if (procedencia) procedencia.textContent = `${usuario.procedencia || "UNI"} • ${usuario.ciclo || ""}`;
     if (carreraPill) carreraPill.textContent = usuario.carrera || "Carrera";
-    if (categoriaPill) categoriaPill.textContent = usuario.categoria || "Estudio";
+    if (categoriaPill) categoriaPill.textContent = categoriaActual;
     if (generoPill) generoPill.textContent = usuario.genero || "Comunidad UNI";
     if (bio) bio.textContent = usuario.bio || "";
+
+    if (imgCategoriaPerfil) {
+      imgCategoriaPerfil.src = imagenPorCategoria(categoriaActual);
+      imgCategoriaPerfil.alt = `Banner de ${categoriaActual}`;
+    }
 
     const setDisp = new Set(usuario.disponibilidad.map(Number));
     const totalLibres = setDisp.size;
@@ -920,6 +927,7 @@
         document.getElementById("edit-facultad").value = usuario.procedencia || "";
         document.getElementById("edit-ciclo").value = usuario.ciclo || "1er ciclo";
         document.getElementById("edit-carrera").value = usuario.carrera || "Sistemas";
+        document.getElementById("edit-categoria").value = usuario.categoria || "Estudio";
         document.getElementById("edit-bio").value = usuario.bio || "";
 
         panelEditarPerfil.hidden = !panelEditarPerfil.hidden;
@@ -943,6 +951,7 @@
           document.getElementById("edit-facultad")?.value.trim().toUpperCase() || usuario.procedencia;
         usuario.ciclo = document.getElementById("edit-ciclo")?.value || usuario.ciclo;
         usuario.carrera = document.getElementById("edit-carrera")?.value || usuario.carrera;
+        usuario.categoria = document.getElementById("edit-categoria")?.value || usuario.categoria || "Estudio";
         usuario.bio = document.getElementById("edit-bio")?.value.trim() || usuario.bio;
 
         if (panelEditarPerfil) panelEditarPerfil.hidden = true;
